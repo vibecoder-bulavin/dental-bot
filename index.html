@@ -1,0 +1,25 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Демо ШІ-асистента</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#f3f5f8;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;background:#fff}
+header{padding:14px 16px;background:#0f766e;color:#fff}header b{display:block;font-size:17px}header small{opacity:.85}
+.demo{background:#fff7e0;color:#6b5200;font-size:13px;padding:8px 16px}
+#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:9px 12px;border-radius:14px;white-space:pre-wrap}.u{align-self:flex-end;background:#0f766e;color:#fff}.a{align-self:flex-start;background:#eef1f4}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid #e3e6ea}input{flex:1;padding:11px;border:1px solid #cfd5db;border-radius:10px;font:inherit}
+button{padding:0 16px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:inherit}
+</style></head><body><div class="app">
+<header><b id="title">ШІ-асистент</b><small>Відповідає за секунди, 24/7</small></header>
+<div class="demo">Демонстрація від Bulavin Studio. Напишіть так, як написав би пацієнт.</div>
+<div id="log"></div>
+<form id="f"><input id="t" placeholder="Ваше повідомлення" autocomplete="off"><button>Надіслати</button></form></div>
+<script>
+const WORKER_URL = "https://little-fire-f023.awozer2020.workers.dev"; // адрес воркера после деплоя
+const clinic = new URLSearchParams(location.search).get("c") || "";
+const log = document.getElementById("log"), msgs = [];
+function add(role, text){const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+fetch(`clinics/${clinic}.json`).then(r=>r.json()).then(c=>{document.getElementById("title").textContent=c.name;add("assistant",`Добрий день! Я ШІ-асистент клініки «${c.name}». Допоможу з питаннями і запишу на прийом.`)}).catch(()=>add("assistant","Добрий день! Чим можу допомогти?"));
+document.getElementById("f").addEventListener("submit",async e=>{e.preventDefault();const i=document.getElementById("t"),v=i.value.trim();if(!v)return;i.value="";add("user",v);msgs.push({role:"user",content:v});
+ try{const r=await fetch(WORKER_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clinic,messages:msgs})});const j=await r.json();const t=j.reply||"Спробуйте ще раз.";msgs.push({role:"assistant",content:t});add("assistant",t)}catch(_){add("assistant","Немає зв'язку, спробуйте ще раз.")}});
+</script></body></html>
